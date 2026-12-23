@@ -69,6 +69,7 @@ export default function Look({ tap, playing }: { tap: MutableRefObject<AnalyserN
       <div>{accents.map(c => <button key={c} className="swatch" aria-label={`Accent ${c}`} aria-pressed={p.accent === c} style={{ background: c }} onClick={() => set('accent', c)} />)}</div>
       <label><input type="checkbox" checked={p.compact} onChange={e => set('compact', e.target.checked)} /> Compact list</label>
       <label><input type="checkbox" checked={p.square} onChange={e => set('square', e.target.checked)} /> Square corners</label>
+      <button className="pill" onClick={() => setMenu(false)}>Done</button>
     </div>}
     {show && <div className={full ? 'spectrum full' : 'spectrum'}>
       <div>{pick('Style', 'style', ['bars', 'mirror', 'wave'])}
