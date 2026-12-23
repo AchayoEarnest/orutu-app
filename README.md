@@ -1,4 +1,4 @@
-# Muziki
+# Orutu
 Offline desktop music player (Wails v2, Go, React, SQLite).
 
 Status: first phase. This code has not yet been compiled or tested.
@@ -19,4 +19,4 @@ File and folder import, duplicate skipping, library, search, liked songs, playba
 
 ## Not built yet
 Albums, artists and genres views; playlists; queue panel; history; artwork; metadata editing; lyrics; visualizer; tray; drag and drop; settings; session restore; Tailwind/shadcn/Zustand; tests; icons; DMG, MSI and CI.
-# muziki-app
+# orutu-app

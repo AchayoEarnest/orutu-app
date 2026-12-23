@@ -3,7 +3,7 @@ import { RefObject, useEffect, useRef, useState } from 'react'
 const bands = [60, 250, 1000, 4000, 12000]
 
 export default function Tools({ audio, level, tap }: { tap: { current: AnalyserNode | undefined }; audio: RefObject<HTMLAudioElement>; level: number }) {
-  const [gains, setGains] = useState<number[]>(() => JSON.parse(localStorage.getItem('muziki-eq') || '[0,0,0,0,0]'))
+  const [gains, setGains] = useState<number[]>(() => JSON.parse(localStorage.getItem('orutu-eq') || '[0,0,0,0,0]'))
   const [rate, setRate] = useState(1)
   const [a, setA] = useState<number>()
   const [b, setB] = useState<number>()
@@ -41,7 +41,7 @@ export default function Tools({ audio, level, tap }: { tap: { current: AnalyserN
 
   useEffect(() => {
     filters.current.forEach((n, i) => { n.gain.value = gains[i] })
-    localStorage.setItem('muziki-eq', JSON.stringify(gains))
+    localStorage.setItem('orutu-eq', JSON.stringify(gains))
   }, [gains])
 
   useEffect(() => {

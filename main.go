@@ -18,7 +18,7 @@ func main() {
 		log.Fatal(err)
 	}
 	err = wails.Run(&options.App{
-		Title: "Muziki", Width: 1200, Height: 780, MinWidth: 800, MinHeight: 560,
+		Title: "Orutu", Width: 1200, Height: 780, MinWidth: 800, MinHeight: 560,
 		AssetServer: &assetserver.Options{Assets: assets},
 		OnStartup:   app.startup,
 		OnShutdown:  app.shutdown,

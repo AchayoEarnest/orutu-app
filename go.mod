@@ -1,4 +1,4 @@
-module muziki
+module orutu
 
 go 1.26.0
 

@@ -15,7 +15,7 @@ const icons: Record<string, string> = {
 const Icon = ({ n, fill }: { n: string; fill?: boolean }) => <svg viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={icons[n]} /></svg>
 const art = (name: string) => { const h = [...name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7); return { background: `linear-gradient(135deg, hsl(${h} 70% 62%), hsl(${(h + 70) % 360} 60% 28%))` } }
 type Page = { id: 'home' | 'songs' | 'albums' | 'artists' | 'liked'; name?: string }
-const saved = JSON.parse(localStorage.getItem('muziki') || '{}')
+const saved = JSON.parse(localStorage.getItem('orutu') || '{}')
 
 export default function App() {
   const [songs, setSongs] = useState<Song[]>([])
@@ -42,7 +42,7 @@ export default function App() {
   const load = () => api().Songs().then(setSongs).catch((e: unknown) => setNote(String(e)))
   useEffect(() => { api().MediaBase().then(setBase); load() }, [])
   useEffect(() => {
-    localStorage.setItem('muziki', JSON.stringify({ volume, shuffle, repeat }))
+    localStorage.setItem('orutu', JSON.stringify({ volume, shuffle, repeat }))
   }, [volume, shuffle, repeat])
 
   const q = query.toLowerCase()
@@ -109,7 +109,7 @@ export default function App() {
   const nav = (id: Page['id'], label: string) => <button title={label} aria-current={page.id === id} onClick={() => go({ id })}><Icon n={id} /><span>{label}</span></button>
   return <div className={slim ? 'app slim' : 'app'}>
     <nav>
-      <button title="Toggle sidebar" onClick={() => setSlim(!slim)}><Icon n="menu" /><span className="logo">Muziki</span></button>
+      <button title="Toggle sidebar" onClick={() => setSlim(!slim)}><Icon n="menu" /><span className="logo">Orutu</span></button>
       {nav('home', 'Home')}{nav('songs', 'Songs')}{nav('albums', 'Albums')}{nav('artists', 'Artists')}{nav('liked', 'Liked songs')}
       <hr />
       <button title="Import files" onClick={() => importWith('ImportFiles')}><Icon n="file" /><span>Import files</span></button>
@@ -140,7 +140,7 @@ export default function App() {
       </>}
     </main>
     <footer>
-      <div className="now"><div className="thumb big" style={art(song?.album ?? 'Muziki')} /><div><b>{song?.title ?? 'Nothing playing'}</b><br />{song?.artist}</div></div>
+      <div className="now"><div className="thumb big" style={art(song?.album ?? 'Orutu')} /><div><b>{song?.title ?? 'Nothing playing'}</b><br />{song?.artist}</div></div>
       <div className="center">
         <button aria-label="Shuffle" aria-pressed={shuffle} onClick={() => setShuffle(!shuffle)}><Icon n="shuffle" /></button>
         <button aria-label="Previous" onClick={() => step(-1)}><Icon n="prev" /></button>

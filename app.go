@@ -44,11 +44,11 @@ func NewApp() (*App, error) {
 	if err != nil {
 		return nil, err
 	}
-	dir = filepath.Join(dir, "Muziki")
+	dir = filepath.Join(dir, "Orutu")
 	if err = os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
-	db, err := sql.Open("sqlite", filepath.Join(dir, "muziki.db"))
+	db, err := sql.Open("sqlite", filepath.Join(dir, "orutu.db"))
 	if err != nil {
 		return nil, err
 	}

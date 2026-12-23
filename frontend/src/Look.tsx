@@ -5,7 +5,7 @@ const defaults = { theme: 'dark', accent: accents[0], compact: false, square: fa
 const fonts: Record<string, string> = { system: '-apple-system, "Segoe UI Variable", sans-serif', rounded: 'ui-rounded, "Arial Rounded MT Bold", sans-serif', serif: 'Georgia, serif', mono: 'ui-monospace, Menlo, Consolas, monospace' }
 
 export default function Look({ tap, playing }: { tap: MutableRefObject<AnalyserNode | undefined>; playing: boolean }) {
-  const [p, setP] = useState(() => ({ ...defaults, ...JSON.parse(localStorage.getItem('muziki-look') || '{}') }))
+  const [p, setP] = useState(() => ({ ...defaults, ...JSON.parse(localStorage.getItem('orutu-look') || '{}') }))
   const [menu, setMenu] = useState(false)
   const [show, setShow] = useState(false)
   const [full, setFull] = useState(false)
@@ -23,7 +23,7 @@ export default function Look({ tap, playing }: { tap: MutableRefObject<AnalyserN
     root.classList.toggle('right', p.right)
     root.classList.toggle('compact', p.compact)
     root.classList.toggle('square', p.square)
-    localStorage.setItem('muziki-look', JSON.stringify(p))
+    localStorage.setItem('orutu-look', JSON.stringify(p))
     system.addEventListener('change', apply)
     return () => system.removeEventListener('change', apply)
   }, [p])
