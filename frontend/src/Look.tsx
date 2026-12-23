@@ -1,7 +1,8 @@
 import { MutableRefObject, useEffect, useRef, useState } from 'react'
 
 const accents = ['#a97bff', '#5dff9b', '#ff6b9a', '#ffb347', '#4cc9f0']
-const defaults = { theme: 'dark', accent: accents[0], compact: false, square: false, style: 'bars' }
+const defaults = { theme: 'dark', accent: accents[0], compact: false, square: false, style: 'bars', scale: 1, font: 'system', icon: 20, stroke: 2, side: 220, card: 150, right: false }
+const fonts: Record<string, string> = { system: '-apple-system, "Segoe UI Variable", sans-serif', rounded: 'ui-rounded, "Arial Rounded MT Bold", sans-serif', serif: 'Georgia, serif', mono: 'ui-monospace, Menlo, Consolas, monospace' }
 
 export default function Look({ tap, playing }: { tap: MutableRefObject<AnalyserNode | undefined>; playing: boolean }) {
   const [p, setP] = useState(() => ({ ...defaults, ...JSON.parse(localStorage.getItem('muziki-look') || '{}') }))
@@ -9,7 +10,7 @@ export default function Look({ tap, playing }: { tap: MutableRefObject<AnalyserN
   const [show, setShow] = useState(false)
   const [full, setFull] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const set = (k: string, v: string | boolean) => setP((o: typeof defaults) => ({ ...o, [k]: v }))
+  const set = (k: string, v: string | boolean | number) => setP((o: typeof defaults) => ({ ...o, [k]: v }))
 
   useEffect(() => {
     const root = document.documentElement
@@ -17,6 +18,9 @@ export default function Look({ tap, playing }: { tap: MutableRefObject<AnalyserN
     const apply = () => { root.dataset.theme = p.theme === 'system' ? (system.matches ? 'light' : 'dark') : p.theme }
     apply()
     root.style.setProperty('--accent', p.accent)
+    const vars = { '--font': fonts[p.font], '--zoom': p.scale, '--icon': `${p.icon}px`, '--stroke': p.stroke, '--sidew': `${p.side}px`, '--card': `${p.card}px` }
+    Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, String(v)))
+    root.classList.toggle('right', p.right)
     root.classList.toggle('compact', p.compact)
     root.classList.toggle('square', p.square)
     localStorage.setItem('muziki-look', JSON.stringify(p))
@@ -61,6 +65,9 @@ export default function Look({ tap, playing }: { tap: MutableRefObject<AnalyserN
   const pick = (label: string, key: 'theme' | 'style', options: string[]) =>
     <label>{label} <select value={p[key]} onChange={e => set(key, e.target.value)}>{options.map(o => <option key={o}>{o}</option>)}</select></label>
 
+  const slide = (label: string, key: 'scale' | 'icon' | 'stroke' | 'side' | 'card', min: number, max: number, by: number) =>
+    <label>{label} <input type="range" min={min} max={max} step={by} value={p[key]} onChange={e => set(key, +e.target.value)} /></label>
+
   return <>
     <button title="Appearance" aria-pressed={menu} onClick={() => setMenu(!menu)}><b>◐</b><span>Appearance</span></button>
     <button title="Spectrum" aria-pressed={show} onClick={() => setShow(!show)}><b>≋</b><span>Spectrum</span></button>
@@ -69,6 +76,14 @@ export default function Look({ tap, playing }: { tap: MutableRefObject<AnalyserN
       <div>{accents.map(c => <button key={c} className="swatch" aria-label={`Accent ${c}`} aria-pressed={p.accent === c} style={{ background: c }} onClick={() => set('accent', c)} />)}</div>
       <label><input type="checkbox" checked={p.compact} onChange={e => set('compact', e.target.checked)} /> Compact list</label>
       <label><input type="checkbox" checked={p.square} onChange={e => set('square', e.target.checked)} /> Square corners</label>
+      <label>Font <select value={p.font} onChange={e => set('font', e.target.value)}>{Object.keys(fonts).map(f => <option key={f}>{f}</option>)}</select></label>
+      {slide('Interface size', 'scale', 0.85, 1.25, 0.05)}
+      {slide('Icon size', 'icon', 16, 28, 1)}
+      {slide('Icon thickness', 'stroke', 1, 3, 0.25)}
+      {slide('Sidebar width', 'side', 180, 300, 10)}
+      {slide('Album card size', 'card', 110, 240, 10)}
+      <label><input type="checkbox" checked={p.right} onChange={e => set('right', e.target.checked)} /> Sidebar on the right</label>
+      <button onClick={() => setP(defaults)}>Reset to default</button>
       <button className="pill" onClick={() => setMenu(false)}>Done</button>
     </div>}
     {show && <div className={full ? 'spectrum full' : 'spectrum'}>
