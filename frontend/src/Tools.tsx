@@ -1,9 +1,16 @@
 import { RefObject, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 const bands = [60, 250, 1000, 4000, 12000]
 
 export default function Tools({ audio, level, tap }: { tap: { current: AnalyserNode | undefined }; audio: RefObject<HTMLAudioElement>; level: number }) {
   const [gains, setGains] = useState<number[]>(() => JSON.parse(localStorage.getItem('orutu-eq') || '[0,0,0,0,0]'))
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    addEventListener('keydown', esc)
+    return () => removeEventListener('keydown', esc)
+  }, [])
   const [rate, setRate] = useState(1)
   const [a, setA] = useState<number>()
   const [b, setB] = useState<number>()
@@ -21,7 +28,7 @@ export default function Tools({ audio, level, tap }: { tap: { current: AnalyserN
     let ctx: AudioContext | undefined
     const connect = () => {
       if (!ctx) {
-        ctx = new AudioContext()
+        ctx = new AudioContext({ latencyHint: 'playback' })
         filters.current = bands.map((f, i) => {
           const n = ctx!.createBiquadFilter()
           n.type = 'peaking'; n.frequency.value = f; n.gain.value = latest.current[i]
@@ -71,8 +78,10 @@ export default function Tools({ audio, level, tap }: { tap: { current: AnalyserN
     else { setA(undefined); setB(undefined) }
   }
 
-  return <details className="tools">
-    <summary>Sound and playback tools</summary>
+  return <>
+    <button aria-pressed={open} onClick={() => setOpen(!open)}>Sound tools</button>
+    {open && createPortal(<div className="panel">
+    <div className="head"><b>Sound tools</b><button className="close" aria-label="Close" title="Close (Esc)" onClick={() => setOpen(false)}>✕</button></div>
     <label>Speed <select value={rate} onChange={e => setRate(+e.target.value)}>
       {[0.5, 0.75, 1, 1.25, 1.5, 2].map(r => <option key={r} value={r}>{r}×</option>)}
     </select></label>
@@ -84,5 +93,6 @@ export default function Tools({ audio, level, tap }: { tap: { current: AnalyserN
       <input type="range" min={-12} max={12} value={gains[i]} onChange={e => setGains(gains.map((g, j) => j === i ? +e.target.value : g))} />
     </label>)}
     <button onClick={() => setGains([0, 0, 0, 0, 0])}>Reset equalizer</button>
-  </details>
+    </div>, document.getElementById('drawer')!)}
+  </>
 }

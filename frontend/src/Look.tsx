@@ -1,4 +1,5 @@
 import { MutableRefObject, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 const accents = ['#a97bff', '#5dff9b', '#ff6b9a', '#ffb347', '#4cc9f0']
 const defaults = { theme: 'dark', accent: accents[0], compact: false, square: false, style: 'bars', scale: 1, font: 'system', icon: 20, stroke: 2, side: 220, card: 150, right: false }
@@ -71,7 +72,8 @@ export default function Look({ tap, playing }: { tap: MutableRefObject<AnalyserN
   return <>
     <button title="Appearance" aria-pressed={menu} onClick={() => setMenu(!menu)}><b>◐</b><span>Appearance</span></button>
     <button title="Spectrum" aria-pressed={show} onClick={() => setShow(!show)}><b>≋</b><span>Spectrum</span></button>
-    {menu && <div className="panel">
+    {menu && createPortal(<div className="panel">
+      <div className="head"><b>Appearance</b><button className="close" aria-label="Close" title="Close (Esc)" onClick={() => setMenu(false)}>✕</button></div>
       {pick('Theme', 'theme', ['system', 'dark', 'midnight', 'light'])}
       <div>{accents.map(c => <button key={c} className="swatch" aria-label={`Accent ${c}`} aria-pressed={p.accent === c} style={{ background: c }} onClick={() => set('accent', c)} />)}</div>
       <label><input type="checkbox" checked={p.compact} onChange={e => set('compact', e.target.checked)} /> Compact list</label>
@@ -84,13 +86,12 @@ export default function Look({ tap, playing }: { tap: MutableRefObject<AnalyserN
       {slide('Album card size', 'card', 110, 240, 10)}
       <label><input type="checkbox" checked={p.right} onChange={e => set('right', e.target.checked)} /> Sidebar on the right</label>
       <button onClick={() => setP(defaults)}>Reset to default</button>
-      <button className="pill" onClick={() => setMenu(false)}>Done</button>
-    </div>}
-    {show && <div className={full ? 'spectrum full' : 'spectrum'}>
+    </div>, document.getElementById('drawer')!)}
+    {show && createPortal(<div className={full ? 'spectrum full' : 'spectrum'}>
       <div>{pick('Style', 'style', ['bars', 'mirror', 'wave'])}
         <button onClick={() => setFull(!full)}>{full ? 'Shrink' : 'Fill window'}</button>
         <button onClick={() => { setShow(false); setFull(false) }}>Close</button></div>
       <canvas ref={canvas} />
-    </div>}
+    </div>, document.getElementById('spec')!)}
   </>
 }

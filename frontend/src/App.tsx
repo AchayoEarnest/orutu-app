@@ -139,6 +139,8 @@ export default function App() {
         </div>)}
       </>}
     </main>
+    <div id="drawer" />
+    <div id="spec" />
     <footer>
       <div className="now"><div className="thumb big" style={art(song?.album ?? 'Orutu')} /><div><b>{song?.title ?? 'Nothing playing'}</b><br />{song?.artist}</div></div>
       <div className="center">
