@@ -9,6 +9,7 @@ const icons: Record<string, string> = {
   albums: 'M12 3a9 9 0 100 18 9 9 0 000-18zm0 7a2 2 0 100 4 2 2 0 000-4z', artists: 'M12 12a4 4 0 100-8 4 4 0 000 8zm-8 9a8 8 0 0116 0',
   liked: 'M12 20C-4 10 6-1 12 7c6-8 16 3 0 13z', file: 'M12 5v14M5 12h14', folder: 'M3 6h6l2 2h10v11H3z', menu: 'M4 6h16M4 12h16M4 18h16',
   back: 'M15 5l-7 7 7 7', play: 'M7 4l13 8-13 8z', pause: 'M7 5v14M17 5v14', prev: 'M19 5L9 12l10 7zM5 5v14', next: 'M5 5l10 7-10 7zM19 5v14',
+  sound: 'M4 9h4l5-4v14l-5-4H4zM17 8a6 6 0 010 8', muted: 'M4 9h4l5-4v14l-5-4H4zM17 9l5 6m0-6l-5 6',
   shuffle: 'M3 6h4l10 12h4M3 18h4l3-4m4-4l3-4h4', repeat: 'M17 3l3 3-3 3M4 11V6h16M7 21l-3-3 3-3m13-2v5H4' }
 const Icon = ({ n, fill }: { n: string; fill?: boolean }) => <svg viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={icons[n]} /></svg>
 const art = (name: string) => { const h = [...name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7); return { background: `linear-gradient(135deg, hsl(${h} 70% 62%), hsl(${(h + 70) % 360} 60% 28%))` } }
@@ -30,6 +31,7 @@ export default function App() {
   const [volume, setVolume] = useState<number>(saved.volume ?? 0.8)
   const [shuffle, setShuffle] = useState<boolean>(saved.shuffle ?? false)
   const [repeat, setRepeat] = useState<'off' | 'all' | 'one'>(saved.repeat ?? 'off')
+  const [muted, setMuted] = useState(false)
   const [base, setBase] = useState('')
   const [note, setNote] = useState('')
   const audio = useRef<HTMLAudioElement>(null)
@@ -38,7 +40,6 @@ export default function App() {
   const load = () => api().Songs().then(setSongs).catch((e: unknown) => setNote(String(e)))
   useEffect(() => { api().MediaBase().then(setBase); load() }, [])
   useEffect(() => {
-    if (audio.current) audio.current.volume = volume
     localStorage.setItem('muziki', JSON.stringify({ volume, shuffle, repeat }))
   }, [volume, shuffle, repeat])
 
@@ -89,12 +90,13 @@ export default function App() {
       const mod = e.ctrlKey || e.metaKey
       const typing = (e.target as HTMLElement).matches('input, button, select, summary')
       if (e.code === 'Space' && !typing) toggle()
+      else if (!mod && e.key.toLowerCase() === 'm' && !(e.target as HTMLElement).matches('input[type=search]')) setMuted(m => !m)
       else if (mod && e.key === 'f') search.current?.focus()
       else if (mod && e.key.toLowerCase() === 'o') importWith(e.shiftKey ? 'ImportFolder' : 'ImportFiles')
       else if (mod && e.key === 'ArrowRight') step(1)
       else if (mod && e.key === 'ArrowLeft') step(-1)
-      else if (mod && e.key === 'ArrowUp') setVolume(v => Math.min(1, v + 0.05))
-      else if (mod && e.key === 'ArrowDown') setVolume(v => Math.max(0, v - 0.05))
+      else if (mod && e.key === 'ArrowUp') { setMuted(false); setVolume(v => Math.min(1, v + 0.05)) }
+      else if (mod && e.key === 'ArrowDown') { setMuted(false); setVolume(v => Math.max(0, v - 0.05)) }
       else return
       e.preventDefault()
     }
@@ -144,7 +146,8 @@ export default function App() {
         <button title={`Repeat ${repeat}`} aria-label={`Repeat ${repeat}`} aria-pressed={repeat !== 'off'} onClick={() => setRepeat(repeat === 'off' ? 'all' : repeat === 'all' ? 'one' : 'off')}><Icon n="repeat" />{repeat === 'one' && '1'}</button>
         <div className="seek">{time(pos)}<input aria-label="Seek" type="range" min={0} max={dur || 0} step={0.1} value={pos} onChange={e => { audio.current!.currentTime = +e.target.value }} />{time(dur)}</div>
       </div>
-      <div className="side"><label>Volume <input type="range" min={0} max={1} step={0.01} value={volume} onChange={e => setVolume(+e.target.value)} /></label><Tools audio={audio} /></div>
+      <div className="side"><div className="volume"><button title={muted ? 'Unmute (M)' : 'Mute (M)'} aria-label="Mute" aria-pressed={muted} onClick={() => setMuted(!muted)}><Icon n={muted || volume === 0 ? 'muted' : 'sound'} /></button>
+        <input aria-label="Volume" type="range" min={0} max={1} step={0.01} value={muted ? 0 : volume} onChange={e => { setMuted(false); setVolume(+e.target.value) }} /></div><Tools audio={audio} level={muted ? 0 : volume} /></div>
     </footer>
     <audio crossOrigin="anonymous" ref={audio} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
       onTimeUpdate={e => setPos(e.currentTarget.currentTime)} onDurationChange={e => setDur(e.currentTarget.duration || 0)}

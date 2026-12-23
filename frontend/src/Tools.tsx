@@ -2,7 +2,7 @@ import { RefObject, useEffect, useRef, useState } from 'react'
 
 const bands = [60, 250, 1000, 4000, 12000]
 
-export default function Tools({ audio }: { audio: RefObject<HTMLAudioElement> }) {
+export default function Tools({ audio, level }: { audio: RefObject<HTMLAudioElement>; level: number }) {
   const [gains, setGains] = useState<number[]>(() => JSON.parse(localStorage.getItem('muziki-eq') || '[0,0,0,0,0]'))
   const [rate, setRate] = useState(1)
   const [a, setA] = useState<number>()
@@ -11,6 +11,10 @@ export default function Tools({ audio }: { audio: RefObject<HTMLAudioElement> })
   const filters = useRef<BiquadFilterNode[]>([])
   const latest = useRef(gains)
   latest.current = gains
+  const master = useRef<GainNode>()
+  const loud = useRef(level)
+  loud.current = level
+  useEffect(() => { if (master.current) master.current.gain.value = level }, [level])
 
   useEffect(() => {
     const el = audio.current!
@@ -24,7 +28,9 @@ export default function Tools({ audio }: { audio: RefObject<HTMLAudioElement> })
           return n
         })
         const end = filters.current.reduce<AudioNode>((prev, n) => prev.connect(n), ctx.createMediaElementSource(el))
-        end.connect(ctx.destination)
+        master.current = ctx.createGain()
+        master.current.gain.value = loud.current
+        end.connect(master.current).connect(ctx.destination)
       }
       ctx.resume()
     }
