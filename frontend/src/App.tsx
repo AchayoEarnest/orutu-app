@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Tools from './Tools'
+import Look from './Look'
 
 type Song = { id: number; title: string; artist: string; album: string; liked: boolean }
 const api = () => (window as any).go.main.App
@@ -35,6 +36,7 @@ export default function App() {
   const [base, setBase] = useState('')
   const [note, setNote] = useState('')
   const audio = useRef<HTMLAudioElement>(null)
+  const tap = useRef<AnalyserNode>()
   const search = useRef<HTMLInputElement>(null)
 
   const load = () => api().Songs().then(setSongs).catch((e: unknown) => setNote(String(e)))
@@ -112,6 +114,7 @@ export default function App() {
       <hr />
       <button title="Import files" onClick={() => importWith('ImportFiles')}><Icon n="file" /><span>Import files</span></button>
       <button title="Import folder" onClick={() => importWith('ImportFolder')}><Icon n="folder" /><span>Import folder</span></button>
+      <Look tap={tap} playing={playing} />
     </nav>
     <main>
       <header>
@@ -147,7 +150,7 @@ export default function App() {
         <div className="seek">{time(pos)}<input aria-label="Seek" type="range" min={0} max={dur || 0} step={0.1} value={pos} onChange={e => { audio.current!.currentTime = +e.target.value }} />{time(dur)}</div>
       </div>
       <div className="side"><div className="volume"><button title={muted ? 'Unmute (M)' : 'Mute (M)'} aria-label="Mute" aria-pressed={muted} onClick={() => setMuted(!muted)}><Icon n={muted || volume === 0 ? 'muted' : 'sound'} /></button>
-        <input aria-label="Volume" type="range" min={0} max={1} step={0.01} value={muted ? 0 : volume} onChange={e => { setMuted(false); setVolume(+e.target.value) }} /></div><Tools audio={audio} level={muted ? 0 : volume} /></div>
+        <input aria-label="Volume" type="range" min={0} max={1} step={0.01} value={muted ? 0 : volume} onChange={e => { setMuted(false); setVolume(+e.target.value) }} /></div><Tools tap={tap} audio={audio} level={muted ? 0 : volume} /></div>
     </footer>
     <audio crossOrigin="anonymous" ref={audio} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
       onTimeUpdate={e => setPos(e.currentTarget.currentTime)} onDurationChange={e => setDur(e.currentTarget.duration || 0)}

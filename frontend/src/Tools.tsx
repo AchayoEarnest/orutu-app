@@ -2,7 +2,7 @@ import { RefObject, useEffect, useRef, useState } from 'react'
 
 const bands = [60, 250, 1000, 4000, 12000]
 
-export default function Tools({ audio, level }: { audio: RefObject<HTMLAudioElement>; level: number }) {
+export default function Tools({ audio, level, tap }: { tap: { current: AnalyserNode | undefined }; audio: RefObject<HTMLAudioElement>; level: number }) {
   const [gains, setGains] = useState<number[]>(() => JSON.parse(localStorage.getItem('muziki-eq') || '[0,0,0,0,0]'))
   const [rate, setRate] = useState(1)
   const [a, setA] = useState<number>()
@@ -30,7 +30,8 @@ export default function Tools({ audio, level }: { audio: RefObject<HTMLAudioElem
         const end = filters.current.reduce<AudioNode>((prev, n) => prev.connect(n), ctx.createMediaElementSource(el))
         master.current = ctx.createGain()
         master.current.gain.value = loud.current
-        end.connect(master.current).connect(ctx.destination)
+        tap.current = ctx.createAnalyser()
+        end.connect(tap.current).connect(master.current).connect(ctx.destination)
       }
       ctx.resume()
     }
