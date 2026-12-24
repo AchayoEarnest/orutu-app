@@ -5,6 +5,7 @@ const bands = [60, 250, 1000, 4000, 12000]
 
 export default function Tools({ audio, level, tap }: { tap: { current: AnalyserNode | undefined }; audio: RefObject<HTMLAudioElement>; level: number }) {
   const [gains, setGains] = useState<number[]>(() => JSON.parse(localStorage.getItem('orutu-eq') || '[0,0,0,0,0]'))
+  const [fx] = useState(() => localStorage.getItem('orutu-fx') === '1')
   const [open, setOpen] = useState(false)
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
@@ -21,14 +22,18 @@ export default function Tools({ audio, level, tap }: { tap: { current: AnalyserN
   const master = useRef<GainNode>()
   const loud = useRef(level)
   loud.current = level
-  useEffect(() => { if (master.current) master.current.gain.value = level }, [level])
+  useEffect(() => {
+    if (!fx) audio.current!.volume = level
+    else if (master.current) master.current.gain.value = level
+  }, [level])
 
   useEffect(() => {
     const el = audio.current!
     let ctx: AudioContext | undefined
     const connect = () => {
+      if (!fx) return
       if (!ctx) {
-        ctx = new AudioContext({ latencyHint: 'playback' })
+        ctx = new AudioContext()
         filters.current = bands.map((f, i) => {
           const n = ctx!.createBiquadFilter()
           n.type = 'peaking'; n.frequency.value = f; n.gain.value = latest.current[i]
@@ -82,6 +87,7 @@ export default function Tools({ audio, level, tap }: { tap: { current: AnalyserN
     <button aria-pressed={open} onClick={() => setOpen(!open)}>Sound tools</button>
     {open && createPortal(<div className="panel">
     <div className="head"><b>Sound tools</b><button className="close" aria-label="Close" title="Close (Esc)" onClick={() => setOpen(false)}>✕</button></div>
+    <label><input type="checkbox" checked={fx} onChange={e => { localStorage.setItem('orutu-fx', e.target.checked ? '1' : '0'); location.reload() }} /> Equalizer and spectrum (restarts playback)</label>
     <label>Speed <select value={rate} onChange={e => setRate(+e.target.value)}>
       {[0.5, 0.75, 1, 1.25, 1.5, 2].map(r => <option key={r} value={r}>{r}×</option>)}
     </select></label>

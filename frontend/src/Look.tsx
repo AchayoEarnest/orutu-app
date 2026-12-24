@@ -91,6 +91,7 @@ export default function Look({ tap, playing }: { tap: MutableRefObject<AnalyserN
       <div>{pick('Style', 'style', ['bars', 'mirror', 'wave'])}
         <button onClick={() => setFull(!full)}>{full ? 'Shrink' : 'Fill window'}</button>
         <button onClick={() => { setShow(false); setFull(false) }}>Close</button></div>
+      {localStorage.getItem('orutu-fx') !== '1' && <p>To see the spectrum, turn on “Equalizer and spectrum” in Sound tools.</p>}
       <canvas ref={canvas} />
     </div>, document.getElementById('spec')!)}
   </>
