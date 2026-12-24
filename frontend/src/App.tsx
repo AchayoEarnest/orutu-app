@@ -22,7 +22,7 @@ export default function App() {
   const [trail, setTrail] = useState<Page[]>([{ id: 'home' }])
   const [slim, setSlim] = useState(false)
   const page = trail[trail.length - 1]
-  const go = (p: Page) => { setQuery(''); setTrail(t => [...t.slice(-20), p]) }
+  const go = (p: Page) => { setWatch(false); setQuery(''); setTrail(t => [...t.slice(-20), p]) }
   const [query, setQuery] = useState('')
   const [queue, setQueue] = useState<number[]>([])
   const [current, setCurrent] = useState<number>()
@@ -33,6 +33,15 @@ export default function App() {
   const [shuffle, setShuffle] = useState<boolean>(saved.shuffle ?? false)
   const [repeat, setRepeat] = useState<'off' | 'all' | 'one'>(saved.repeat ?? 'off')
   const [muted, setMuted] = useState(false)
+  const [isVideo, setIsVideo] = useState(false)
+  const [watch, setWatch] = useState(false)
+  const [full, setFull] = useState(false)
+  const screen = (on: boolean) => { setFull(on); const r = (window as any).runtime; on ? r.WindowFullscreen() : r.WindowUnfullscreen() }
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && full) screen(false) }
+    addEventListener('keydown', esc)
+    return () => removeEventListener('keydown', esc)
+  }, [full])
   const [base, setBase] = useState('')
   const [note, setNote] = useState('')
   const audio = useRef<HTMLAudioElement>(null)
@@ -107,7 +116,7 @@ export default function App() {
   })
 
   const nav = (id: Page['id'], label: string) => <button title={label} aria-current={page.id === id} onClick={() => go({ id })}><Icon n={id} /><span>{label}</span></button>
-  return <div className={slim ? 'app slim' : 'app'}>
+  return <div className={`app${slim ? ' slim' : ''}${watch && isVideo ? ' watching' : ''}${full ? ' full' : ''}`}>
     <nav>
       <button title="Toggle sidebar" onClick={() => setSlim(!slim)}><Icon n="menu" /><span className="logo">Orutu</span></button>
       {nav('home', 'Home')}{nav('songs', 'Songs')}{nav('albums', 'Albums')}{nav('artists', 'Artists')}{nav('liked', 'Liked songs')}
@@ -151,10 +160,11 @@ export default function App() {
         <button title={`Repeat ${repeat}`} aria-label={`Repeat ${repeat}`} aria-pressed={repeat !== 'off'} onClick={() => setRepeat(repeat === 'off' ? 'all' : repeat === 'all' ? 'one' : 'off')}><Icon n="repeat" />{repeat === 'one' && '1'}</button>
         <div className="seek">{time(pos)}<input aria-label="Seek" type="range" min={0} max={dur || 0} step={0.1} value={pos} onChange={e => { audio.current!.currentTime = +e.target.value }} />{time(dur)}</div>
       </div>
-      <div className="side"><div className="volume"><button title={muted ? 'Unmute (M)' : 'Mute (M)'} aria-label="Mute" aria-pressed={muted} onClick={() => setMuted(!muted)}><Icon n={muted || volume === 0 ? 'muted' : 'sound'} /></button>
+      <div className="side">{isVideo && <><button onClick={() => setWatch(!watch)}>{watch ? 'Library' : 'Show video'}</button>{watch && <button onClick={() => screen(true)}>Full screen</button>}</>}<div className="volume"><button title={muted ? 'Unmute (M)' : 'Mute (M)'} aria-label="Mute" aria-pressed={muted} onClick={() => setMuted(!muted)}><Icon n={muted || volume === 0 ? 'muted' : 'sound'} /></button>
         <input aria-label="Volume" type="range" min={0} max={1} step={0.01} value={muted ? 0 : volume} onChange={e => { setMuted(false); setVolume(+e.target.value) }} /></div><Tools tap={tap} audio={audio} level={muted ? 0 : volume} /></div>
     </footer>
-    <audio crossOrigin="anonymous" ref={audio} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+    <video playsInline onClick={toggle} onDoubleClick={() => screen(!full)}
+      onLoadedMetadata={e => { const v = (e.currentTarget as HTMLVideoElement).videoWidth > 0; setIsVideo(v); setWatch(v); if (!v && full) screen(false) }} crossOrigin="anonymous" ref={audio} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
       onTimeUpdate={e => setPos(e.currentTarget.currentTime)} onDurationChange={e => setDur(e.currentTarget.duration || 0)}
       onEnded={() => repeat === 'one' ? start(current!) : step(1, true)} />
   </div>

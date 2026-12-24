@@ -37,7 +37,7 @@ type App struct {
 	base string
 }
 
-var audioExt = map[string]bool{".mp3": true, ".wav": true, ".flac": true, ".ogg": true, ".aac": true, ".m4a": true}
+var audioExt = map[string]bool{".mp3": true, ".wav": true, ".flac": true, ".ogg": true, ".aac": true, ".m4a": true, ".mp4": true, ".m4v": true, ".mov": true, ".webm": true}
 
 func NewApp() (*App, error) {
 	dir, err := os.UserConfigDir()
@@ -119,7 +119,7 @@ func (a *App) ToggleLike(id int64) error {
 func (a *App) ImportFiles() (r ImportResult, err error) {
 	paths, err := runtime.OpenMultipleFilesDialog(a.ctx, runtime.OpenDialogOptions{
 		Title:   "Import music",
-		Filters: []runtime.FileFilter{{DisplayName: "Audio", Pattern: "*.mp3;*.wav;*.flac;*.ogg;*.aac;*.m4a"}},
+		Filters: []runtime.FileFilter{{DisplayName: "Music and video", Pattern: "*.mp3;*.wav;*.flac;*.ogg;*.aac;*.m4a;*.mp4;*.m4v;*.mov;*.webm"}},
 	})
 	for _, p := range paths {
 		a.add(p, &r)
