@@ -151,7 +151,7 @@ export default function App() {
         {songs.length > 0 && !list.length && <p>Nothing here yet.</p>}
         {list.map(s => <div key={s.id} className={s.id === current ? 'row on' : 'row'}>
           <div className="thumb" style={art(s.album)}>{s.id === current && playing && <span className="eq"><i /><i /><i /></span>}</div>
-          <button className="title" onClick={() => { setQueue(list.map(x => x.id)); start(s.id) }}>{s.video && <em className="badge">Video</em>}{s.title}</button>
+          <button className="title" onClick={() => { setQueue(list.map(x => x.id)); start(s.id) }}>{s.video && <svg className="vid" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-label="Video"><path d="M3 7h11v10H3zM14 10l7-3v10l-7-3" /></svg>}{s.title}</button>
           <button onClick={() => go({ id: 'artists', name: s.artist })}>{s.artist}</button>
           <button onClick={() => go({ id: 'albums', name: s.album })}>{s.album}</button>
           <button aria-label="Like" className={s.liked ? 'lit' : ''} onClick={() => api().ToggleLike(s.id).then(load)}><Icon n="liked" fill={s.liked} /></button>
