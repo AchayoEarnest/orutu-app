@@ -23,6 +23,7 @@ type Song struct {
 	Artist string `json:"artist"`
 	Album  string `json:"album"`
 	Liked  bool   `json:"liked"`
+	Video  bool   `json:"video"`
 }
 
 type ImportResult struct {
@@ -95,7 +96,7 @@ func (a *App) shutdown(context.Context)    { a.db.Close() }
 func (a *App) MediaBase() string           { return a.base }
 
 func (a *App) Songs() ([]Song, error) {
-	rows, err := a.db.Query("SELECT id,title,artist,album,liked FROM songs ORDER BY artist,album,title")
+	rows, err := a.db.Query("SELECT id,title,artist,album,liked,path FROM songs ORDER BY artist,album,title")
 	if err != nil {
 		return nil, err
 	}
@@ -103,8 +104,13 @@ func (a *App) Songs() ([]Song, error) {
 	out := []Song{}
 	for rows.Next() {
 		var s Song
-		if err = rows.Scan(&s.ID, &s.Title, &s.Artist, &s.Album, &s.Liked); err != nil {
+		var p string
+		if err = rows.Scan(&s.ID, &s.Title, &s.Artist, &s.Album, &s.Liked, &p); err != nil {
 			return nil, err
+		}
+		switch strings.ToLower(filepath.Ext(p)) {
+		case ".mp4", ".m4v", ".mov", ".webm":
+			s.Video = true
 		}
 		out = append(out, s)
 	}

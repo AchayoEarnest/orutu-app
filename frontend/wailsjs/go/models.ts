@@ -22,6 +22,7 @@ export namespace main {
 	    artist: string;
 	    album: string;
 	    liked: boolean;
+	    video: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Song(source);
@@ -34,6 +35,7 @@ export namespace main {
 	        this.artist = source["artist"];
 	        this.album = source["album"];
 	        this.liked = source["liked"];
+	        this.video = source["video"];
 	    }
 	}
 
