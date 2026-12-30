@@ -80,11 +80,17 @@ func (a *App) serve() error {
 	mux.HandleFunc(prefix, func(w http.ResponseWriter, r *http.Request) {
 		var path string
 		id := strings.TrimPrefix(r.URL.Path, prefix)
+		art := strings.HasPrefix(id, "art/")
+		id = strings.TrimPrefix(id, "art/")
 		if a.db.QueryRow("SELECT path FROM songs WHERE id=?", id).Scan(&path) != nil {
 			http.NotFound(w, r)
 			return
 		}
 		w.Header().Set("Access-Control-Allow-Origin", "*")
+		if art {
+			serveArt(w, r, path)
+			return
+		}
 		http.ServeFile(w, r, path)
 	})
 	go http.Serve(l, mux)
@@ -177,4 +183,24 @@ func (a *App) add(path string, r *ImportResult) {
 	} else {
 		r.Added++
 	}
+}
+
+// serveArt sends the embedded cover, or a cover image from the song's folder.
+func serveArt(w http.ResponseWriter, r *http.Request, path string) {
+	if f, err := os.Open(path); err == nil {
+		defer f.Close()
+		if m, err := tag.ReadFrom(f); err == nil && m.Picture() != nil {
+			w.Header().Set("Content-Type", m.Picture().MIMEType)
+			w.Write(m.Picture().Data)
+			return
+		}
+	}
+	for _, name := range []string{"cover.jpg", "folder.jpg", "cover.png", "Folder.jpg"} {
+		img := filepath.Join(filepath.Dir(path), name)
+		if _, err := os.Stat(img); err == nil {
+			http.ServeFile(w, r, img)
+			return
+		}
+	}
+	http.NotFound(w, r)
 }

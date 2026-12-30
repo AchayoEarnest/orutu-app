@@ -11,6 +11,7 @@ const icons: Record<string, string> = {
   liked: 'M12 20C-4 10 6-1 12 7c6-8 16 3 0 13z', file: 'M12 5v14M5 12h14', folder: 'M3 6h6l2 2h10v11H3z', menu: 'M4 6h16M4 12h16M4 18h16',
   back: 'M15 5l-7 7 7 7', play: 'M7 4l13 8-13 8z', pause: 'M7 5v14M17 5v14', prev: 'M19 5L9 12l10 7zM5 5v14', next: 'M5 5l10 7-10 7zM19 5v14',
   sound: 'M4 9h4l5-4v14l-5-4H4zM17 8a6 6 0 010 8', muted: 'M4 9h4l5-4v14l-5-4H4zM17 9l5 6m0-6l-5 6',
+  mini: 'M3 5h18v14H3zM12 12h6v4h-6z',
   max: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
   shuffle: 'M3 6h4l10 12h4M3 18h4l3-4m4-4l3-4h4', repeat: 'M17 3l3 3-3 3M4 11V6h16M7 21l-3-3 3-3m13-2v5H4' }
 const Icon = ({ n, fill }: { n: string; fill?: boolean }) => <svg viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={icons[n]} /></svg>
@@ -45,6 +46,31 @@ export default function App() {
   }, [full])
   const [kind, setKind] = useState('All')
   const [sort, setSort] = useState<'' | 'title' | 'artist' | 'album'>('')
+  const [mini, setMini] = useState(false)
+  const size = useRef({ w: 1200, h: 780 })
+  const restoreWindow = () => {
+    setMini(false)
+    const r = (window as any).runtime
+    r.WindowSetAlwaysOnTop(false); r.WindowSetMinSize(800, 560); r.WindowSetSize(size.current.w, size.current.h); r.WindowCenter()
+  }
+  // A reload while mini leaves the window small, so grow it again on start.
+  useEffect(() => { if (window.innerWidth < 700) restoreWindow() }, [])
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && mini) restoreWindow() }
+    addEventListener('keydown', esc)
+    return () => removeEventListener('keydown', esc)
+  }, [mini])
+  const setMiniMode = async (on: boolean) => {
+    const r = (window as any).runtime
+    if (on) {
+      r.WindowUnfullscreen(); r.WindowUnmaximise()
+      size.current = await r.WindowGetSize()
+      r.WindowSetMinSize(320, 420); r.WindowSetSize(340, 480); r.WindowSetAlwaysOnTop(true)
+    } else {
+      r.WindowSetAlwaysOnTop(false); r.WindowSetMinSize(800, 560); r.WindowSetSize(size.current.w, size.current.h)
+    }
+    setMini(on)
+  }
   const [base, setBase] = useState('')
   const [note, setNote] = useState('')
   const audio = useRef<HTMLAudioElement>(null)
@@ -57,6 +83,8 @@ export default function App() {
     localStorage.setItem('orutu', JSON.stringify({ volume, shuffle, repeat }))
   }, [volume, shuffle, repeat])
 
+  const cover = (id: number) => <img key={base + id} className="art" alt="" loading="lazy" src={`${base}art/${id}`} onError={e => { e.currentTarget.style.display = 'none' }} />
+  const groupCover = (g: string) => { const s = songs.find(x => !x.video && (page.id === 'albums' ? x.album : x.artist) === g); return s && cover(s.id) }
   const q = query.toLowerCase()
   const recent = [...songs].sort((x, y) => y.id - x.id).slice(0, 8)
   const found = q ? songs.filter(s => `${s.title} ${s.artist} ${s.album}`.toLowerCase().includes(q))
@@ -121,7 +149,7 @@ export default function App() {
   })
 
   const nav = (id: Page['id'], label: string) => <button title={label} aria-current={page.id === id} onClick={() => go({ id })}><Icon n={id} /><span>{label}</span></button>
-  return <div className={`app${slim ? ' slim' : ''}${watch && isVideo ? ' watching' : ''}${full ? ' full' : ''}`}>
+  return <div className={`app${mini ? ' mini' : ''}${slim ? ' slim' : ''}${watch && isVideo ? ' watching' : ''}${full ? ' full' : ''}`}>
     <nav>
       <button title="Toggle sidebar" onClick={() => setSlim(!slim)}><Icon n="menu" /><span className="logo">Orutu</span></button>
       {nav('home', 'Home')}{nav('songs', 'Songs')}{nav('albums', 'Albums')}{nav('artists', 'Artists')}{nav('liked', 'Liked songs')}
@@ -135,12 +163,13 @@ export default function App() {
         <button aria-label="Back" disabled={trail.length < 2} onClick={() => { setQuery(''); setTrail(t => t.slice(0, -1)) }}><Icon n="back" /></button>
         <input ref={search} type="search" placeholder="Search your library" value={query} onChange={e => setQuery(e.target.value)} />
         <button className="max" title="Maximize or restore window" aria-label="Maximize or restore window" onClick={() => (window as any).runtime.WindowToggleMaximise()}><Icon n="max" /></button>
+        <button title="Mini player" aria-label="Mini player" onClick={() => setMiniMode(true)}><Icon n="mini" /></button>
       </header>
       <h2>{title}</h2>
       <p role="status">{note}</p>
       {!songs.length && <div className="empty"><p>Your library is empty.</p><button className="pill" onClick={() => importWith('ImportFolder')}>Import a folder</button></div>}
       {grid ? <div className="grid">{groups.map(g => <button key={g} className="card" onClick={() => go({ id: page.id, name: g })}>
-          <div className={page.id === 'artists' ? 'cover round' : 'cover'} style={art(g)}>{g[0]}</div><b>{g}</b></button>)}</div>
+          <div className={page.id === 'artists' ? 'cover round' : 'cover'} style={art(g)}>{g[0]}{groupCover(g)}</div><b>{g}</b></button>)}</div>
       : <>
         <div className="bar">
           {list.length > 0 && <button className="pill" onClick={playList}>Play all</button>}
@@ -150,7 +179,7 @@ export default function App() {
         {!q && page.id === 'home' && list.length > 0 && <h3>Recently added</h3>}
         {songs.length > 0 && !list.length && <p>Nothing here yet.</p>}
         {list.map(s => <div key={s.id} className={s.id === current ? 'row on' : 'row'}>
-          <div className="thumb" style={art(s.album)}>{s.id === current && playing && <span className="eq"><i /><i /><i /></span>}</div>
+          <div className="thumb" style={art(s.album)}>{!s.video && cover(s.id)}{s.id === current && playing && <span className="eq"><i /><i /><i /></span>}</div>
           <button className="title" onClick={() => { setQueue(list.map(x => x.id)); start(s.id) }}>{s.video && <svg className="vid" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-label="Video"><path d="M3 7h11v10H3zM14 10l7-3v10l-7-3" /></svg>}{s.title}</button>
           <button onClick={() => go({ id: 'artists', name: s.artist })}>{s.artist}</button>
           <button onClick={() => go({ id: 'albums', name: s.album })}>{s.album}</button>
@@ -161,7 +190,8 @@ export default function App() {
     <div id="drawer" />
     <div id="spec" />
     <footer>
-      <div className="now"><div className="thumb big" style={art(song?.album ?? 'Orutu')} /><div><b>{song?.title ?? 'Nothing playing'}</b><br />{song?.artist}</div></div>
+      <div className="now"><div className="thumb big" style={art(song?.album ?? 'Orutu')}>{song && !song.video && cover(song.id)}</div><div><b>{song?.title ?? 'Nothing playing'}</b><br />{song?.artist}</div></div>
+      {mini && <button className="expand" onClick={restoreWindow}>⤢ Full player</button>}
       <div className="center">
         <button aria-label="Shuffle" aria-pressed={shuffle} onClick={() => setShuffle(!shuffle)}><Icon n="shuffle" /></button>
         <button aria-label="Previous" onClick={() => step(-1)}><Icon n="prev" /></button>
