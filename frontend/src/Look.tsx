@@ -1,5 +1,6 @@
 import { MutableRefObject, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Icon } from './icons'
 
 const accents = ['#a97bff', '#5dff9b', '#ff6b9a', '#ffb347', '#4cc9f0']
 const defaults = { theme: 'dark', accent: accents[0], compact: false, square: false, style: 'bars', scale: 1, font: 'system', icon: 20, stroke: 2, side: 220, card: 150, right: false }
@@ -70,8 +71,8 @@ export default function Look({ tap, playing }: { tap: MutableRefObject<AnalyserN
     <label>{label} <input type="range" min={min} max={max} step={by} value={p[key]} onChange={e => set(key, +e.target.value)} /></label>
 
   return <>
-    <button title="Appearance" aria-pressed={menu} onClick={() => setMenu(!menu)}><b>◐</b><span>Appearance</span></button>
-    <button title="Spectrum" aria-pressed={show} onClick={() => setShow(!show)}><b>≋</b><span>Spectrum</span></button>
+    <button title="Appearance" aria-pressed={menu} onClick={() => setMenu(!menu)}><Icon n="look" /><span>Appearance</span></button>
+    <button title="Spectrum" aria-pressed={show} onClick={() => setShow(!show)}><Icon n="wave" /><span>Spectrum</span></button>
     {menu && createPortal(<div className="panel">
       <div className="head"><b>Appearance</b><button className="close" aria-label="Close" title="Close (Esc)" onClick={() => setMenu(false)}>✕</button></div>
       {pick('Theme', 'theme', ['system', 'dark', 'midnight', 'light'])}
@@ -89,8 +90,8 @@ export default function Look({ tap, playing }: { tap: MutableRefObject<AnalyserN
     </div>, document.getElementById('drawer')!)}
     {show && createPortal(<div className={full ? 'spectrum full' : 'spectrum'}>
       <div>{pick('Style', 'style', ['bars', 'mirror', 'wave'])}
-        <button onClick={() => setFull(!full)}>{full ? 'Shrink' : 'Fill window'}</button>
-        <button onClick={() => { setShow(false); setFull(false) }}>Close</button></div>
+        <button title={full ? 'Shrink' : 'Fill window'} aria-label={full ? 'Shrink' : 'Fill window'} onClick={() => setFull(!full)}><Icon n={full ? 'shrink' : 'expand'} /></button>
+        <button title="Close" aria-label="Close" onClick={() => { setShow(false); setFull(false) }}><Icon n="close" /></button></div>
       {localStorage.getItem('orutu-fx') !== '1' && <p>To see the spectrum, turn on “Equalizer and spectrum” in Sound tools.</p>}
       <canvas ref={canvas} />
     </div>, document.getElementById('spec')!)}

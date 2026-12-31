@@ -1,5 +1,6 @@
 import { RefObject, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Icon } from './icons'
 
 const bands = [60, 250, 1000, 4000, 12000]
 
@@ -84,7 +85,7 @@ export default function Tools({ audio, level, tap }: { tap: { current: AnalyserN
   }
 
   return <>
-    <button aria-pressed={open} onClick={() => setOpen(!open)}>Sound tools</button>
+    <button aria-pressed={open} onClick={() => setOpen(!open)} title="Sound tools" aria-label="Sound tools"><Icon n="tune" /></button>
     {open && createPortal(<div className="panel">
     <div className="head"><b>Sound tools</b><button className="close" aria-label="Close" title="Close (Esc)" onClick={() => setOpen(false)}>✕</button></div>
     <label><input type="checkbox" checked={fx} onChange={e => { localStorage.setItem('orutu-fx', e.target.checked ? '1' : '0'); location.reload() }} /> Equalizer and spectrum (restarts playback)</label>
