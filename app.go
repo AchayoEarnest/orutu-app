@@ -49,15 +49,13 @@ func NewApp() (*App, error) {
 	if err = os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
-	db, err := sql.Open("sqlite", filepath.Join(dir, "orutu.db"))
+	path := filepath.Join(dir, "orutu.db")
+	db, err := sql.Open("sqlite", path)
 	if err != nil {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	_, err = db.Exec(`CREATE TABLE IF NOT EXISTS songs(
-		id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE, title TEXT NOT NULL,
-		artist TEXT NOT NULL, album TEXT NOT NULL, liked INTEGER NOT NULL DEFAULT 0)`)
-	if err != nil {
+	if err = migrate(db, path, migrations); err != nil {
 		return nil, err
 	}
 	a := &App{db: db}
