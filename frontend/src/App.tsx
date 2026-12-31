@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useMemo } from 'react'
 import Tools from './Tools'
 import Look from './Look'
 import { time } from './time'
+import { makeOrder, neighbour } from './queue'
 
 type Song = { id: number; title: string; artist: string; album: string; liked: boolean; video: boolean }
 const api = () => (window as any).go.main.App
@@ -112,13 +113,11 @@ export default function App() {
     if (current === undefined) { if (list[0]) { setQueue(list.map(s => s.id)); start(list[0].id) } }
     else a.paused ? a.play() : a.pause()
   }
+  // Rebuilt only when the queue or the shuffle setting changes, so Previous can retrace it.
+  const order = useMemo(() => makeOrder(queue, current, shuffle), [queue, shuffle])
   const step = (d: 1 | -1, ended = false) => {
-    if (!queue.length) return
-    let i = queue.indexOf(current!) + d
-    if (shuffle && queue.length > 1) {
-      do i = Math.floor(Math.random() * queue.length); while (queue[i] === current)
-    } else if (ended && repeat === 'off' && i >= queue.length) return
-    start(queue[(i + queue.length) % queue.length])
+    const id = neighbour(order, current, d, ended && repeat === 'off')
+    if (id !== undefined) start(id)
   }
   const importWith = async (method: 'ImportFiles' | 'ImportFolder') => {
     setNote('Importing…')
