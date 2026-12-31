@@ -8,5 +8,6 @@ const icons: Record<string, string> = {
   look: 'M12 3a9 9 0 100 18c3 0 0-4 3-4h3a3 3 0 003-3c0-6-4-11-9-11zM7.5 11h.01M10 7.5h.01M15 7.5h.01',
   wave: 'M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4', tune: 'M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4', close: 'M6 6l12 12M18 6L6 18',
   expand: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', shrink: 'M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7', video: 'M3 7h11v10H3zM14 10l7-3v10l-7-3',
+  trash: 'M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13',
   shuffle: 'M3 6h4l10 12h4M3 18h4l3-4m4-4l3-4h4', repeat: 'M17 3l3 3-3 3M4 11V6h16M7 21l-3-3 3-3m13-2v5H4' }
 export const Icon = ({ n, fill }: { n: string; fill?: boolean }) => <svg viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={icons[n]} /></svg>

@@ -119,3 +119,8 @@ h2{margin-bottom:10px}
 .title svg{width:14px;height:14px;vertical-align:-2px;margin-right:8px;color:var(--accent)}
 .side>button,.spectrum button{padding:8px}
 .row.columns>span{padding-left:10px}
+
+.row{grid-template-columns:40px 2fr 1fr 1fr 40px 40px}
+@container (max-width:560px){.row{grid-template-columns:40px 2fr 1fr 40px 40px}}
+.del{opacity:0}.row:hover .del,.del:focus-visible{opacity:1}
+.danger{background:#c6283c;color:#fff}.danger:hover{background:#a81f31}

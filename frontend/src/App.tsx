@@ -63,6 +63,8 @@ export default function App() {
     }
     setMini(on)
   }
+  const [confirming, setConfirming] = useState(false)
+  const wanted = useRef<number>()
   const [base, setBase] = useState('')
   const [note, setNote] = useState('')
   const audio = useRef<HTMLVideoElement>(null)
@@ -93,11 +95,38 @@ export default function App() {
   const playList = () => { if (list[0]) { setQueue(list.map(x => x.id)); start(list[0].id) } }
   const song = songs.find(s => s.id === current)
 
-  const start = (id: number) => {
+  const stop = () => {
+    wanted.current = undefined
     const a = audio.current!
-    a.src = base + id
+    a.pause(); a.removeAttribute('src'); a.load()
+    setCurrent(undefined); setIsVideo(false); setWatch(false); setPos(0); setDur(0)
+  }
+  const start = async (id: number) => {
+    const a = audio.current!
+    wanted.current = id
+    a.pause()
     setCurrent(id)
-    a.play().catch(() => setNote('This file could not be played. It may be missing or in an unsupported format.'))
+    setNote('Preparing… converting a large video can take a few minutes.')
+    try {
+      await api().Prepare(id)
+      if (wanted.current !== id) return
+      setNote('')
+      a.src = base + id
+      await a.play()
+    } catch (e) {
+      if (wanted.current === id) setNote(`Could not play this file. ${e}`)
+    }
+  }
+  const remove = async (id: number) => {
+    if (id === current) stop()
+    await api().Remove(id)
+    setQueue(q => q.filter(x => x !== id))
+    load()
+  }
+  const clear = async () => {
+    stop(); setQueue([]); setConfirming(false)
+    await api().ClearLibrary()
+    load()
   }
   const toggle = () => {
     const a = audio.current!
@@ -169,16 +198,20 @@ export default function App() {
           {list.length > 0 && <button className="pill" onClick={playList}>Play all</button>}
           {(q || page.id !== 'home') && <>{['All', 'Audio', 'Video'].map(k => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{k}</button>)}
           <label>Sort by <select value={sort} onChange={e => setSort(e.target.value as typeof sort)}><option value="">Default</option><option value="title">Title</option><option value="artist">Artist</option><option value="album">Album</option></select></label></>}
+          {page.id === 'songs' && songs.length > 0 && (confirming
+            ? <><span>Remove all {songs.length} from the library? Files stay on disk.</span><button className="danger" onClick={clear}>Yes, clear</button><button onClick={() => setConfirming(false)}>Cancel</button></>
+            : <button onClick={() => setConfirming(true)}><Icon n="trash" /> Clear library</button>)}
         </div>
         {!q && page.id === 'home' && list.length > 0 && <h3>Recently added</h3>}
         {songs.length > 0 && !list.length && <p>Nothing here yet.</p>}
-        {list.length > 0 && <div className="row columns"><span /><span>Title</span><span>Artist</span><span>Album</span><span /></div>}
+        {list.length > 0 && <div className="row columns"><span /><span>Title</span><span>Artist</span><span>Album</span><span /><span /></div>}
         {list.map(s => <div key={s.id} className={s.id === current ? 'row on' : 'row'}>
           <div className="thumb" style={art(s.album)}>{!s.video && cover(s.id)}{s.id === current && playing && <span className="eq"><i /><i /><i /></span>}</div>
           <button className="title" onClick={() => { setQueue(list.map(x => x.id)); start(s.id) }}>{s.video && <Icon n="video" />}{s.title}</button>
           <button onClick={() => go({ id: 'artists', name: s.artist })}>{s.artist}</button>
           <button onClick={() => go({ id: 'albums', name: s.album })}>{s.album}</button>
           <button aria-label="Like" className={s.liked ? 'lit' : ''} onClick={() => api().ToggleLike(s.id).then(load)}><Icon n="liked" fill={s.liked} /></button>
+          <button className="del" title="Remove from library" aria-label="Remove from library" onClick={() => remove(s.id)}><Icon n="trash" /></button>
         </div>)}
       </>}
     </main>

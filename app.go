@@ -89,7 +89,7 @@ func (a *App) serve() error {
 			serveArt(w, r, path)
 			return
 		}
-		http.ServeFile(w, r, path)
+		http.ServeFile(w, r, playable(path))
 	})
 	go http.Serve(l, mux)
 	return nil
@@ -113,8 +113,10 @@ func (a *App) Songs() ([]Song, error) {
 			return nil, err
 		}
 		switch strings.ToLower(filepath.Ext(p)) {
-		case ".mp4", ".m4v", ".mov", ".webm":
+		case ".mp4", ".m4v", ".mov":
 			s.Video = true
+		default:
+			s.Video = videoConvert[strings.ToLower(filepath.Ext(p))]
 		}
 		out = append(out, s)
 	}
@@ -129,7 +131,7 @@ func (a *App) ToggleLike(id int64) error {
 func (a *App) ImportFiles() (r ImportResult, err error) {
 	paths, err := runtime.OpenMultipleFilesDialog(a.ctx, runtime.OpenDialogOptions{
 		Title:   "Import music",
-		Filters: []runtime.FileFilter{{DisplayName: "Music and video", Pattern: "*.mp3;*.wav;*.flac;*.ogg;*.aac;*.m4a;*.mp4;*.m4v;*.mov;*.webm"}},
+		Filters: []runtime.FileFilter{{DisplayName: "Music and video", Pattern: mediaPattern()}},
 	})
 	for _, p := range paths {
 		a.add(p, &r)
