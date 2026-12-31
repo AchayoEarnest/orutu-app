@@ -123,7 +123,10 @@ export default function App() {
     const key = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey
       const typing = (e.target as HTMLElement).matches('input, button, select, summary')
-      if (e.code === 'Space' && !typing) toggle()
+      const skip = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
+      // Arrows skip 10 seconds, Shift + arrows 1 minute. Sliders and menus keep their own arrow keys.
+      if (skip && !mod && !e.altKey && !(e.target as HTMLElement).matches('input, select')) audio.current!.currentTime += skip * (e.shiftKey ? 60 : 10)
+      else if (e.code === 'Space' && !typing) toggle()
       else if (!mod && e.key.toLowerCase() === 'm' && !(e.target as HTMLElement).matches('input[type=search]')) setMuted(m => !m)
       else if (mod && e.key === 'f') search.current?.focus()
       else if (mod && e.key.toLowerCase() === 'o') importWith(e.shiftKey ? 'ImportFolder' : 'ImportFiles')
