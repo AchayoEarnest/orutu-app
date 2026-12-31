@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import Tools from './Tools'
 import Look from './Look'
+import { time } from './time'
 
 type Song = { id: number; title: string; artist: string; album: string; liked: boolean; video: boolean }
 const api = () => (window as any).go.main.App
-const time = (s: number) => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00'
 const icons: Record<string, string> = {
   home: 'M3 11l9-8 9 8v10h-6v-6H9v6H3z', songs: 'M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm11-2a3 3 0 11-6 0 3 3 0 016 0z',
   albums: 'M12 3a9 9 0 100 18 9 9 0 000-18zm0 7a2 2 0 100 4 2 2 0 000-4z', artists: 'M12 12a4 4 0 100-8 4 4 0 000 8zm-8 9a8 8 0 0116 0',
@@ -73,7 +73,7 @@ export default function App() {
   }
   const [base, setBase] = useState('')
   const [note, setNote] = useState('')
-  const audio = useRef<HTMLAudioElement>(null)
+  const audio = useRef<HTMLVideoElement>(null)
   const tap = useRef<AnalyserNode>()
   const search = useRef<HTMLInputElement>(null)
 

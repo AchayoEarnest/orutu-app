@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 
 const bands = [60, 250, 1000, 4000, 12000]
 
-export default function Tools({ audio, level, tap }: { tap: { current: AnalyserNode | undefined }; audio: RefObject<HTMLAudioElement>; level: number }) {
+export default function Tools({ audio, level, tap }: { tap: { current: AnalyserNode | undefined }; audio: RefObject<HTMLMediaElement>; level: number }) {
   const [gains, setGains] = useState<number[]>(() => JSON.parse(localStorage.getItem('orutu-eq') || '[0,0,0,0,0]'))
   const [fx] = useState(() => localStorage.getItem('orutu-fx') === '1')
   const [open, setOpen] = useState(false)

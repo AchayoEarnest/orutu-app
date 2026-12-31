@@ -1,0 +1,30 @@
+name: build
+on: [push, pull_request]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, platform: darwin/universal }
+          - { os: windows-latest, platform: windows/amd64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run typecheck
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+      - run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.4
+      - run: wails build -platform ${{ matrix.platform }}
+      - run: go test ./...
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orutu-${{ runner.os }}
+          path: build/bin
